@@ -5,16 +5,16 @@ namespace Gestion_de_Citas.Infrastructure.Interfaces
 
 {
 
-    public interface IEspecialIdadRepository
+    public interface IEspecialidadRepository
     {
 
-        Task<IEnumerable<ModeloEspecialIdad>> GetAllAsync();
+        Task<IEnumerable<ModeloEspecialidad>> GetAllAsync();
 
-        Task<ModeloEspecialIdad ?> GetByIdAsync(int Id);
+        Task<ModeloEspecialidad ?> GetByIdAsync(int Id);
 
-        Task<ModeloEspecialIdad> AddAsync(ModeloEspecialIdad especialIdad);
+        Task<ModeloEspecialidad> AddAsync(ModeloEspecialidad especialidades );
 
-        Task UpdateAsync(ModeloEspecialIdad especialIdad);
+        Task UpdateAsync(ModeloEspecialidad especialidades);
 
         Task DeleteAsync(int Id);
 

@@ -9,7 +9,7 @@ namespace Gestion_de_Citas.Infraestructure.Repositories
 
 {
 
-    public class EspecialIdadRepository : IEspecialIdadRepository
+    public class EspecialIdadRepository : IEspecialidadRepository
     {
 
         private readonly ApplicationDbContext _context;
@@ -23,35 +23,35 @@ namespace Gestion_de_Citas.Infraestructure.Repositories
 
         }
 
-        public async Task<IEnumerable<ModeloEspecialIdad>> GetAllAsync()
+        public async Task<IEnumerable<ModeloEspecialidad>> GetAllAsync()
         {
-            return await _context.EspecialIdad.ToListAsync();
+            return await _context.Especialidades.ToListAsync();
         }
 
-        public async Task<ModeloEspecialIdad?> GetByIdAsync(int Id)
+        public async Task<ModeloEspecialidad?> GetByIdAsync(int Id)
         {
-            return await _context.EspecialIdad.FirstOrDefaultAsync(a => a.Id == Id);
+            return await _context.Especialidades.FirstOrDefaultAsync(a => a.EspecialidadesId == Id);
         }
 
-        public async Task<ModeloEspecialIdad> AddAsync(ModeloEspecialIdad especialIdad)
+        public async Task<ModeloEspecialidad> AddAsync(ModeloEspecialidad especialidades)
         {
-            _context.EspecialIdad.Add(especialIdad);
+            _context.Especialidades.Add(especialidades);
             await _context.SaveChangesAsync();
-            return especialIdad;
+            return especialidades;
         }
 
-        public async Task UpdateAsync(ModeloEspecialIdad especialIdad)
+        public async Task UpdateAsync(ModeloEspecialidad especialidades)
         {
-            _context.EspecialIdad.Update(especialIdad);
+            _context.Especialidades.Update(especialidades);
             await _context.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(int Id)
         {
-            var especialIdad = await _context.EspecialIdad.FindAsync(Id);
-            if (especialIdad != null)
+            var especialidades = await _context.Especialidades.FindAsync(Id);
+            if (especialidades != null)
             {
-                _context.EspecialIdad.Remove(especialIdad);
+                _context.Especialidades.Remove(especialidades);
                 await _context.SaveChangesAsync();
             }
         }

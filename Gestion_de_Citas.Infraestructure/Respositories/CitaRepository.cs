@@ -21,30 +21,15 @@ namespace Gestion_de_Citas.Infraestructure.Repositories
 
         }
 
-
         public async Task<IEnumerable<ModeloCita>> GetAllAsync()
-
         {
-
-            return await _context.Cita
-
-                .Include(c => c.Pacientes)
-
-                .ToListAsync();
-
+            return await _context.Cita.ToListAsync();
         }
 
 
-        public async Task<ModeloCita> GetByIdAsync(int Id)
-
+        public async Task<ModeloCita?> GetByIdAsync(int Id)
         {
-
-            return await _context.Cita
-
-                .Include(c => c.Pacientes)
-
-                .FirstOrDefaultAsync(c => c.Id == Id);
-            
+            return await _context.Cita.FirstOrDefaultAsync(c => c.Id == Id);
         }
 
 
@@ -73,22 +58,32 @@ namespace Gestion_de_Citas.Infraestructure.Repositories
 
 
         public async Task DeleteAsync(int Id)
-
         {
-
             var cita = await _context.Cita.FindAsync(Id);
 
+            if (cita == null)
+                throw new KeyNotFoundException("La cita no existe.");
 
-            if (cita != null)
-            {
+            bool tienePagos = await _context.Pagos.AnyAsync(p => p.CitaId == Id);
 
-                _context.Cita.Remove(cita);
+            if (tienePagos)
+                throw new InvalidOperationException(
+                    "Esta cita no puede ser eliminada porque está pagada o tiene un pago pendiente.");
 
-                await _context.SaveChangesAsync();
-
-            }
-
+            _context.Cita.Remove(cita);
+            await _context.SaveChangesAsync();
         }
+
+
+        public async Task<IEnumerable<ModeloCita>> GetByDoctorIdAsync(int doctorId)
+        {
+            return await _context.Cita.Where(c => c.DoctorId == doctorId).ToListAsync();
+        }
+
+
+
+
+
 
     }
 

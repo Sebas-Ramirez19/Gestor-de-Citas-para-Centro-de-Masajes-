@@ -17,6 +17,8 @@ namespace Gestion_de_Citas.Infrastructure.Interfaces
 
         Task DeleteAsync(int Id);
 
+        Task<IEnumerable<ModeloCita>> GetByDoctorIdAsync(int doctorId);
+
     }
 
 }

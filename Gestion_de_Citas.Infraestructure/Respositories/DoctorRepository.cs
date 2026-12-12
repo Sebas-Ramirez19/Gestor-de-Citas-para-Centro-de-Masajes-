@@ -23,34 +23,17 @@ namespace Gestion_de_Citas.Infraestructure.Repositories
 
 
         public async Task<IEnumerable<ModeloDoctor>> GetAllAsync()
-
         {
+            return await _context.Doctor.ToListAsync();
+        }
 
-            return await _context.Doctor
-
-                .Include(a => a.Nombre)
-
-                .Include(a => a.EspecialIdad)
-
-                .ToListAsync();
-
+        public async Task<ModeloDoctor?> GetByIdAsync(int Id)
+        {
+            return await _context.Doctor.FirstOrDefaultAsync(d => d.Id == Id);
         }
 
 
-        public async Task<ModeloDoctor> GetByIdAsync(int Id)
-
-        {
-
-            return await _context.Doctor
-
-                .Include(a => a.Nombre)
-
-                .Include(a => a.EspecialIdad)
-
-                .FirstOrDefaultAsync(a => a.Id == Id);
-
-        }
-
+       
 
         public async Task<ModeloDoctor> AddAsync(ModeloDoctor doctor)
 

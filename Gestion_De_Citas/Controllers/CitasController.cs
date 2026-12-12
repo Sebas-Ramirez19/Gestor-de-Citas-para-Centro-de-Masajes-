@@ -1,103 +1,65 @@
+using Gestion_de_Citas.Application.Contract;
+using Gestion_de_Citas.Application.Services;
+using Gestion_De_Citas.Application.Dtos.Citas;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Gestion_De_Citas.Models;
 
-namespace Gestion_De_Citas
+namespace Gestion_De_Citas.Controllers
 {
-
-
-    [Route("api/[controller]")]
     [ApiController]
+    [Route("api/[controller]")]
     public class CitasController : ControllerBase
     {
-        private readonly AppDbContext _context;
-        public CitasController(AppDbContext context)
+        private readonly ICitaService _service;
+
+        public CitasController(ICitaService service)
         {
-            _context = context;
+            _service = service;
         }
 
-        // GET: api/Cita
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Cita>>> GetCita()
-        {
-            return await _context.Citas.ToListAsync();
-        }
+        public async Task<IActionResult> GetAll()
+            => Ok(await _service.GetAllAsync());
 
-        // GET: api/Cita/5
         [HttpGet("{Id}")]
-        public async Task<ActionResult<Cita>> GetCita(int Id)
+        public async Task<IActionResult> GetById(int Id)
         {
-            var cita = await _context.Citas.FindAsync(Id);
-
-            if (cita == null)
-            {
-                return NotFound();
-            }
-
-            return cita;
+            try { return Ok(await _service.GetByIdAsync(Id)); }
+            catch (ArgumentException ex) { return BadRequest(ex.Message); }
+            catch (KeyNotFoundException ex) { return NotFound(ex.Message); }
         }
 
-        // PUT: api/Cita/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkId=2123754
-        [HttpPut("{Id}")]
-        public async Task<IActionResult> PutCita(int Id, Cita cita)
+        [HttpPost]
+        public async Task<IActionResult> Add(CreateCitaDto dto)
         {
-            if (Id != cita.Id)
-            {
-                return BadRequest();
-            }
+            try { return Ok(await _service.AddAsync(dto)); }
+            catch (ArgumentException ex) { return BadRequest(ex.Message); }
+        }
 
-            _context.Entry(cita).State = EntityState.Modified;
+        [HttpPut("{Id}")]
+        public async Task<IActionResult> Update(int Id, UpdateCItaDto dto)
+        {
+            if (Id != dto.Id) return BadRequest("El Id de la ruta no coincide con el del cuerpo.");
 
+            try { return Ok(await _service.UpdateAsync(dto)); }
+            catch (ArgumentException ex) { return BadRequest(ex.Message); }
+            catch (KeyNotFoundException ex) { return NotFound(ex.Message); }
+        }
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
             try
             {
-                await _context.SaveChangesAsync();
+                await _service.DeleteAsync(id);
+                return NoContent();
             }
-            catch (DbUpdateConcurrencyException)
+            catch (KeyNotFoundException ex)
             {
-                if (!CitaExists(Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                return NotFound(new { message = ex.Message });
             }
-
-            return NoContent();
-        }
-
-        // POST: api/Cita
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkId=2123754
-        [HttpPost]
-        public async Task<ActionResult<Cita>> PostCita(Cita cita)
-        {
-            _context.Citas.Add(cita);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction("GetCita", new { Id = cita.Id }, cita);
-        }
-
-        // DELETE: api/Cita/5
-        [HttpDelete("{Id}")]
-        public async Task<IActionResult> DeleteCita(int Id)
-        {
-            var cita = await _context.Citas.FindAsync(Id);
-            if (cita == null)
+            catch (InvalidOperationException ex)
             {
-                return NotFound();
+                return Conflict(new { message = ex.Message });
             }
-
-            _context.Citas.Remove(cita);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
-        }
-
-        private bool CitaExists(int Id)
-        {
-            return _context.Citas.Any(e => e.Id == Id);
         }
     }
 }

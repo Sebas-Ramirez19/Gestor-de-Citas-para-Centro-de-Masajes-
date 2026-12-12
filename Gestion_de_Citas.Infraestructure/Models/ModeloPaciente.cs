@@ -1,5 +1,7 @@
-﻿public class ModeloPaciente
+﻿public class ModeloPaciente : Contacto
 {
-    public int Id { get; set; }
-    public string Nombre { get; set; } = "";
+    public ModeloPaciente() { }
+    public ModeloPaciente(string nombre) : base(nombre) { }
+
+    public override string ObtenerRol() => "Cliente";
 }

@@ -1,6 +1,12 @@
-﻿public class ModeloDoctor
+﻿public class ModeloDoctor : Contacto
 {
-    public int Id { get; set; }
-    public string Nombre { get; set; } = "";
-    public int EspecialIdad { get; set; }
+    public int EspecialidadesId { get; set; }
+
+    public ModeloDoctor() { }
+    public ModeloDoctor(string nombre, int especialidadesId) : base(nombre)
+    {
+        EspecialidadesId = especialidadesId;
+    }
+
+    public override string ObtenerRol() => "Terapeuta";
 }

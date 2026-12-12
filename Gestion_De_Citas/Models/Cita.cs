@@ -7,9 +7,9 @@ public enum EstadoCita { Programada, Completada, Cancelada }
 public class Cita
 {
     public int Id { get; set; }
-    public string Cliente { get; set; } = string.Empty;
-    public string Terapeuta { get; set; } = string.Empty;
-    public string Servicio { get; set; } = string.Empty;
-    public DateTime FechaInicio { get; set; }
+    public int PacienteId { get; set; }
+    public int DoctorId { get; set; }
+    public DateTime Fecha { get; set; }
+    public string? Motivo { get; set; }
     public EstadoCita Estado { get; set; } = EstadoCita.Programada;
 }

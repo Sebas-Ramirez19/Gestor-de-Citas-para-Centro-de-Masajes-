@@ -1,104 +1,55 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Gestion_De_Citas.Models;
+﻿using Gestion_de_Citas.Application.Contract;
+using Gestion_De_Citas.Application.Dtos.Doctor;
+using Microsoft.AspNetCore.Mvc;
 
-namespace Gestion_De_Citas
+namespace Gestion_De_Citas.Controllers
 {
-
-
-    [Route("api/[controller]")]
     [ApiController]
+    [Route("api/[controller]")]
     public class DoctoresController : ControllerBase
     {
-        private readonly AppDbContext _context;
-        public DoctoresController(AppDbContext context)
+        private readonly IDoctorService _service;
+
+        public DoctoresController(IDoctorService service)
         {
-            _context = context;
+            _service = service;
         }
 
-        // GET: api/Doctores
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Doctor>>> GetDoctores()
-        {
-            return await _context.Doctores.ToListAsync();
-        }
+        public async Task<IActionResult> GetAll()
+            => Ok(await _service.GetAllAsync());
 
-        // GET: api/Doctores/5
         [HttpGet("{Id}")]
-        public async Task<ActionResult<Doctor>> GetDoctor(int Id)
+        public async Task<IActionResult> GetById(int Id)
         {
-            var doctor = await _context.Doctores.FindAsync(Id);
-
-            if (doctor == null)
-            {
-                return NotFound();
-            }
-
-            return doctor;
-        }
-        
-
-        // PUT: api/Doctores/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkId=2123754
-        [HttpPut("{Id}")]
-        public async Task<IActionResult> PutDoctor(int Id, Doctor doctor)
-        {
-            if (Id != doctor.Id)
-            {
-                return BadRequest();
-            }
-
-            _context.Entry(doctor).State = EntityState.Modified;
-
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!DoctorExists(Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            return NoContent();
+            try { return Ok(await _service.GetByIdAsync(Id)); }
+            catch (ArgumentException ex) { return BadRequest(ex.Message); }
+            catch (KeyNotFoundException ex) { return NotFound(ex.Message); }
         }
 
-        // POST: api/Cita
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkId=2123754
         [HttpPost]
-        public async Task<ActionResult<Doctor>> PostDoctor(Doctor doctor)
+        public async Task<IActionResult> Add(CreateDoctorDto dto)
         {
-            _context.Doctores.Add(doctor);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction("GetDoctor", new { Id = doctor.Id }, doctor);
+            try { return Ok(await _service.AddAsync(dto)); }
+            catch (ArgumentException ex) { return BadRequest(ex.Message); }
         }
 
-        // DELETE: api/Doctores/5
+        [HttpPut("{Id}")]
+        public async Task<IActionResult> Update(int Id, UpdateDoctorDto dto)
+        {
+            if (Id != dto.Id) return BadRequest("El Id de la ruta no coincide con el del cuerpo.");
+
+            try { return Ok(await _service.UpdateAsync(dto)); }
+            catch (ArgumentException ex) { return BadRequest(ex.Message); }
+            catch (KeyNotFoundException ex) { return NotFound(ex.Message); }
+        }
+
         [HttpDelete("{Id}")]
-        public async Task<IActionResult> DeleteDoctor(int Id)
+        public async Task<IActionResult> Delete(int Id)
         {
-            var doctor = await _context.Doctores.FindAsync(Id);
-            if (doctor == null)
-            {
-                return NotFound();
-            }
-
-            _context.Doctores.Remove(doctor);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
-        }
-
-        private bool DoctorExists(int Id)
-        {
-            return _context.Doctores.Any(e => e.Id == Id);
+            try { await _service.DeleteAsync(Id); return NoContent(); }
+            catch (ArgumentException ex) { return BadRequest(ex.Message); }
+            catch (KeyNotFoundException ex) { return NotFound(ex.Message); }
         }
     }
 }
