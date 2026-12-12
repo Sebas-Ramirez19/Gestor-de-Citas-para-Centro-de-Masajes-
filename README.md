@@ -1,4 +1,4 @@
-[readme_md_gestionvital.md](https://github.com/user-attachments/files/36247301/readme_md_gestionvital.md)
+
 # GestionVital — Sistema de Gestión de Citas para Centro de Masajes
 
 API REST en ASP.NET Core para administrar las operaciones de un centro de masajes: clientes, terapeutas, especialidades, servicios, citas y pagos. Controla el historial de atención de cada cliente, evita que un terapeuta tenga citas solapadas en el mismo horario, gestiona los estados de cada sesión y valida que los pagos registrados no superen el precio del servicio. Incluye una aplicación web independiente en React con TypeScript que consume la API, desde la cual se realizan todas las operaciones del sistema.
